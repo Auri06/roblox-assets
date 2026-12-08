@@ -1,0 +1,26 @@
+{
+ "mask-bandana-black": {
+  "desc": "black bandana covering the lower face"
+ },
+ "mask-gas-gray": {
+  "desc": "gray gas mask with round green lenses and a front filter"
+ },
+ "mask-hero-blue": {
+  "desc": "blue superhero domino eye mask"
+ },
+ "mask-luchador-red": {
+  "desc": "red lucha libre wrestling mask with golden trim and open eyes and mouth"
+ },
+ "mask-ninja-black": {
+  "desc": "black ninja hood with an eye slit and a red headband"
+ },
+ "mask-ski-red": {
+  "desc": "red wool ski mask with an open face and a white pom-pom"
+ },
+ "mask-skull-white": {
+  "desc": "white skull mask with black eye sockets, nose and teeth"
+ },
+ "mask-surgical-blue": {
+  "desc": "light blue surgical face mask covering nose and mouth"
+ }
+}

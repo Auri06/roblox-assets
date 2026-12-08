@@ -1,0 +1,13 @@
+{
+ "id": "veteran",
+ "description": "grumpy veteran: gray spiky hair, round sunglasses, long white beard, black flame-hem shirt",
+ "skin": "#e9b98f",
+ "shirt": "shirt-flame-black",
+ "pants": "pants-black-cargo",
+ "face": "smug",
+ "accessories": [
+  "hair-spiky-gray",
+  "glasses-round-black",
+  "beard-white-long"
+ ]
+}

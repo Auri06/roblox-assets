@@ -1,0 +1,708 @@
+{
+ "version": 1,
+ "generated": "2026-12-08",
+ "conventions": {
+  "unit": "1 unit = 1 stud",
+  "head": "cubo de 1.2 centrado en el origen, cara hacia +Z",
+  "hand_items": "se extienden hacia -Y desde la mano",
+  "clothes": "plantilla clasica 585x559"
+ },
+ "faces": [
+  {
+   "id": "angry",
+   "path": "faces/angry.png",
+   "desc": "angry, slanted brows, gritted teeth"
+  },
+  {
+   "id": "crying",
+   "path": "faces/crying.png",
+   "desc": "crying, closed eyes, frown, tears"
+  },
+  {
+   "id": "happy",
+   "path": "faces/happy.png",
+   "desc": "smiling, happy"
+  },
+  {
+   "id": "heart-eyes",
+   "path": "faces/heart-eyes.png",
+   "desc": "in love, red heart eyes, big smile"
+  },
+  {
+   "id": "laugh",
+   "path": "faces/laugh.png",
+   "desc": "big laugh, closed eyes, open mouth with tongue"
+  },
+  {
+   "id": "neutral",
+   "path": "faces/neutral.png",
+   "desc": "calm, neutral dots and a straight mouth"
+  },
+  {
+   "id": "scared",
+   "path": "faces/scared.png",
+   "desc": "scared, wide eyes, wobbly mouth, sweat drop"
+  },
+  {
+   "id": "shocked",
+   "path": "faces/shocked.png",
+   "desc": "shocked, wide eyes, round open mouth"
+  },
+  {
+   "id": "sleepy",
+   "path": "faces/sleepy.png",
+   "desc": "sleepy, closed eyes, small mouth, floating Z"
+  },
+  {
+   "id": "smug",
+   "path": "faces/smug.png",
+   "desc": "smug, half-lidded eyes, smirk"
+  }
+ ],
+ "shirts": [
+  {
+   "id": "shirt-flame-black",
+   "path": "clothes/shirts/shirt-flame-black.png",
+   "desc": "black long-sleeve shirt with a flame hem and red cuffs"
+  },
+  {
+   "id": "shirt-jersey-pink",
+   "path": "clothes/shirts/shirt-jersey-pink.png",
+   "desc": "pink sports jersey with a white number 7 and white stripes"
+  },
+  {
+   "id": "shirt-police-navy",
+   "path": "clothes/shirts/shirt-police-navy.png",
+   "desc": "navy police uniform shirt with a gold badge and black belt on the chest and POLICE on the back"
+  },
+  {
+   "id": "shirt-racing-blue",
+   "path": "clothes/shirts/shirt-racing-blue.png",
+   "desc": "blue racing jacket with orange sleeves and a white RACING patch"
+  },
+  {
+   "id": "shirt-science-white",
+   "path": "clothes/shirts/shirt-science-white.png",
+   "desc": "light gray science lab shirt with green hem and cuffs, a flask icon on the chest and an atom logo on the back"
+  },
+  {
+   "id": "shirt-white-tee",
+   "path": "clothes/shirts/shirt-white-tee.png",
+   "desc": "plain white short-sleeve T-shirt (bare forearms)"
+  }
+ ],
+ "pants": [
+  {
+   "id": "pants-black-cargo",
+   "path": "clothes/pants/pants-black-cargo.png",
+   "desc": "black cargo pants with a yellow side stripe, pockets and white sneakers"
+  },
+  {
+   "id": "pants-jeans-blue",
+   "path": "clothes/pants/pants-jeans-blue.png",
+   "desc": "blue jeans with belt and black shoes"
+  },
+  {
+   "id": "pants-khaki",
+   "path": "clothes/pants/pants-khaki.png",
+   "desc": "khaki pants with dark belt and brown shoes"
+  }
+ ],
+ "accessories": [
+  {
+   "id": "backpack-red",
+   "path": "accessories/back/backpack-red.glb",
+   "desc": "red backpack with a front pocket and shoulder straps",
+   "type": "back",
+   "attach": "torso",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "cape-red",
+   "path": "accessories/back/cape-red.glb",
+   "desc": "long red cape with golden clasps",
+   "type": "back",
+   "attach": "torso",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "beard-black-short",
+   "path": "accessories/face/beard-black-short.glb",
+   "desc": "short black beard with sideburns",
+   "type": "face",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "beard-white-long",
+   "path": "accessories/face/beard-white-long.glb",
+   "desc": "long white beard with mustache",
+   "type": "face",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mustache-black",
+   "path": "accessories/face/mustache-black.glb",
+   "desc": "thick black mustache with curled ends",
+   "type": "face",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "glasses-round-black",
+   "path": "accessories/glasses/glasses-round-black.glb",
+   "desc": "round black sunglasses",
+   "type": "glasses",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "glasses-square-black",
+   "path": "accessories/glasses/glasses-square-black.glb",
+   "desc": "square black glasses",
+   "type": "glasses",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "glasses-visor-cyan",
+   "path": "accessories/glasses/glasses-visor-cyan.glb",
+   "desc": "cyan sports visor over the eyes",
+   "type": "glasses",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-afro-black",
+   "path": "accessories/hair/hair-afro-black.glb",
+   "desc": "big round black afro",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-bun-brown",
+   "path": "accessories/hair/hair-bun-brown.glb",
+   "desc": "brown hair with a bun and a pink hair tie",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-long-black",
+   "path": "accessories/hair/hair-long-black.glb",
+   "desc": "long straight black hair down to the shoulders",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-messy-brown",
+   "path": "accessories/hair/hair-messy-brown.glb",
+   "desc": "messy short brown hair",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-mohawk-green",
+   "path": "accessories/hair/hair-mohawk-green.glb",
+   "desc": "green mohawk",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hair-spiky-gray",
+   "path": "accessories/hair/hair-spiky-gray.glb",
+   "desc": "gray spiky messy hair (elderly or punk look)",
+   "type": "hair",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hat-beanie-yellow",
+   "path": "accessories/hats/hat-beanie-yellow.glb",
+   "desc": "yellow knit beanie with white pom-pom",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hat-cap-red",
+   "path": "accessories/hats/hat-cap-red.glb",
+   "desc": "red baseball cap with brim",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hat-crown-gold",
+   "path": "accessories/hats/hat-crown-gold.glb",
+   "desc": "golden crown with a red gem",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "hat-wizard-purple",
+   "path": "accessories/hats/hat-wizard-purple.glb",
+   "desc": "tall purple wizard hat with a gold band",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "helmet-construction-yellow",
+   "path": "accessories/hats/helmet-construction-yellow.glb",
+   "desc": "yellow construction hard hat",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "helmet-knight-gray",
+   "path": "accessories/hats/helmet-knight-gray.glb",
+   "desc": "gray knight helmet with a red crest and open face",
+   "type": "hats",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "blaster-toy",
+   "path": "accessories/held/blaster-toy.glb",
+   "desc": "toy blaster with a purple barrel (hand item)",
+   "type": "held",
+   "attach": "hand_r",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "sword-steel",
+   "path": "accessories/held/sword-steel.glb",
+   "desc": "steel sword with a golden guard (hand item)",
+   "type": "held",
+   "attach": "hand_r",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-bandana-black",
+   "path": "accessories/masks/mask-bandana-black.glb",
+   "desc": "black bandana covering the lower face",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-gas-gray",
+   "path": "accessories/masks/mask-gas-gray.glb",
+   "desc": "gray gas mask with round green lenses and a front filter",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-hero-blue",
+   "path": "accessories/masks/mask-hero-blue.glb",
+   "desc": "blue superhero domino eye mask",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-luchador-red",
+   "path": "accessories/masks/mask-luchador-red.glb",
+   "desc": "red lucha libre wrestling mask with golden trim and open eyes and mouth",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-ninja-black",
+   "path": "accessories/masks/mask-ninja-black.glb",
+   "desc": "black ninja hood with an eye slit and a red headband",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-ski-red",
+   "path": "accessories/masks/mask-ski-red.glb",
+   "desc": "red wool ski mask with an open face and a white pom-pom",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-skull-white",
+   "path": "accessories/masks/mask-skull-white.glb",
+   "desc": "white skull mask with black eye sockets, nose and teeth",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "mask-surgical-blue",
+   "path": "accessories/masks/mask-surgical-blue.glb",
+   "desc": "light blue surgical face mask covering nose and mouth",
+   "type": "masks",
+   "attach": "head",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  }
+ ],
+ "props": [
+  {
+   "id": "crate-orange",
+   "path": "props/crate-orange.glb",
+   "desc": "orange wooden crate 1x1x1"
+  },
+  {
+   "id": "house-blue",
+   "path": "props/house-blue.glb",
+   "desc": "simple colorful toy house 4x3x4 with red roof, door and windows"
+  },
+  {
+   "id": "pine-tree",
+   "path": "props/pine-tree.glb",
+   "desc": "low-poly pine tree about 4 studs tall"
+  }
+ ],
+ "cast": [
+  {
+   "id": "racer",
+   "description": "racer: messy brown hair, blue racing jacket, khaki pants, holding a blaster",
+   "skin": "#d9a066",
+   "shirt": "shirt-racing-blue",
+   "pants": "pants-khaki",
+   "face": "shocked",
+   "accessories": [
+    "hair-messy-brown",
+    "blaster-toy"
+   ]
+  },
+  {
+   "id": "rookie",
+   "description": "cheerful rookie: red cap, pink jersey, jeans",
+   "skin": "#f1c27d",
+   "shirt": "shirt-jersey-pink",
+   "pants": "pants-jeans-blue",
+   "face": "happy",
+   "accessories": [
+    "hat-cap-red"
+   ]
+  },
+  {
+   "id": "veteran",
+   "description": "grumpy veteran: gray spiky hair, round sunglasses, long white beard, black flame-hem shirt",
+   "skin": "#e9b98f",
+   "shirt": "shirt-flame-black",
+   "pants": "pants-black-cargo",
+   "face": "smug",
+   "accessories": [
+    "hair-spiky-gray",
+    "glasses-round-black",
+    "beard-white-long"
+   ]
+  }
+ ]
+}

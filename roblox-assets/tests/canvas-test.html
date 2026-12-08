@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de recursos desde Git</title>
+<style>body{margin:0;background:#101018;color:#e8e8f0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}#out{white-space:pre-wrap;padding:12px 16px;background:#181826;border-bottom:1px solid #2c2c44}canvas{display:block;width:100%;max-width:960px;margin:0 auto}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="out">Cargando...</div><canvas id="c" width="960" height="540"></canvas>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+// ===== ASSETS FROM GIT (reference code: keep as is) =====
+const ASSET_BASE = "https://cdn.jsdelivr.net/gh/TU_USUARIO/roblox-assets@v1/";
+const MANIFEST = { faces: [], shirts: [], pants: [], accessories: [], props: [], cast: [] };
+const BYID = {}, ASSET = {}, MISSING = [], FT = {};
+async function loadManifest() {
+  try { Object.assign(MANIFEST, await (await fetch(ASSET_BASE + "manifest.json")).json()); } catch (e) { MISSING.push("manifest.json"); }
+  for (const k of ["faces", "shirts", "pants", "accessories", "props"]) for (const a of MANIFEST[k]) BYID[a.id] = a;
+}
+async function loadAssets(ids) { // every id used by the story, once, before frame 0; a failure never blocks start-up
+  await Promise.allSettled([...new Set(ids)].map(async id => {
+    const a = BYID[id];
+    if (!a) { MISSING.push(id); return; }
+    try {
+      const url = ASSET_BASE + a.path;
+      if (a.path.endsWith(".glb")) ASSET[id] = (await new GLTFLoader().loadAsync(url)).scene;
+      else {
+        const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+        const b = await createImageBitmap(await r.blob()), c = document.createElement("canvas");
+        c.width = b.width; c.height = b.height; c.getContext("2d").drawImage(b, 0, 0); ASSET[id] = c;
+      }
+    } catch (e) { MISSING.push(id); }
+  }));
+}
+
+// ===== R6 BLOCKY AVATAR (reference code: keep the UV table exactly) =====
+const TW = 585, TH = 559;
+const UV = { // [x, y, w, h] of every face in the classic 585x559 shirt/pants template
+  tUp: [231, 8, 128, 64], tFront: [231, 74, 128, 128], tRight: [165, 74, 64, 128], tLeft: [361, 74, 64, 128], tBack: [427, 74, 128, 128], tDown: [231, 204, 128, 64],
+  rIn: [19, 355, 64, 128], rBack: [85, 355, 64, 128], rOut: [151, 355, 64, 128], rFront: [217, 355, 64, 128], rUp: [217, 289, 64, 64], rDown: [217, 485, 64, 64],
+  lFront: [308, 355, 64, 128], lOut: [374, 355, 64, 128], lBack: [440, 355, 64, 128], lIn: [506, 355, 64, 128], lUp: [308, 289, 64, 64], lDown: [308, 485, 64, 64] };
+// BoxGeometry face order: +x, -x, +y, -y, +z, -z. The avatar faces +z, so its right side is -x.
+const FACE_MAP = {
+  torso: [UV.tLeft, UV.tRight, UV.tUp, UV.tDown, UV.tFront, UV.tBack],
+  rightArm: [UV.rIn, UV.rOut, UV.rUp, UV.rDown, UV.rFront, UV.rBack],
+  leftArm: [UV.lOut, UV.lIn, UV.lUp, UV.lDown, UV.lFront, UV.lBack] };
+FACE_MAP.rightLeg = FACE_MAP.rightArm; FACE_MAP.leftLeg = FACE_MAP.leftArm;
+function boxUV(geo, rects) {
+  const uv = geo.attributes.uv;
+  for (let f = 0; f < 6; f++) {
+    const [x, y, w, h] = rects[f];
+    for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, (x + .5 + uv.getX(i) * (w - 1)) / TW, 1 - (y + h - .5) / TH + uv.getY(i) * (h - 1) / TH); }
+  }
+  return geo;
+}
+function composite(base, layers) { // base colour, then pants, then shirt (transparent parts let the layer below show)
+  const c = document.createElement("canvas"); c.width = TW; c.height = TH;
+  const g = c.getContext("2d"); g.fillStyle = base; g.fillRect(0, 0, TW, TH);
+  for (const L of layers) if (L) g.drawImage(L, 0, 0, TW, TH);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4;
+  return t;
+}
+function fallbackFace() { // used only when the face asset failed to load
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); g.fillStyle = g.strokeStyle = "#111";
+  for (const x of [88, 168]) { g.beginPath(); g.ellipse(x, 100, 13, 20, 0, 0, 7); g.fill(); }
+  g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.arc(128, 150, 52, .35, Math.PI - .35); g.stroke(); return c;
+}
+function faceTex(id) { return FT[id] ||= Object.assign(new THREE.CanvasTexture(ASSET[id] || fallbackFace()), { colorSpace: THREE.SRGBColorSpace }); }
+// c = { skin:"#e9b98f", shirtColor?, pantsColor?, shirt?:id, pants?:id, face?:id, accessories?:[ids] }  (ids come from the catalog)
+function makeAvatar(c) {
+  const root = new THREE.Group(), J = { root }, shirt = ASSET[c.shirt], pants = ASSET[c.pants];
+  const mat = map => new THREE.MeshStandardMaterial({ map, roughness: .55, metalness: 0 });
+  const T = composite(c.shirtColor || c.skin, [pants, shirt]), A = composite(shirt ? c.skin : (c.shirtColor || c.skin), [shirt]), Lg = composite(c.pantsColor || c.skin, [pants]);
+  const part = (geo, map, x, y, dy) => { const g = new THREE.Group(); g.position.set(x, y, 0); const m = new THREE.Mesh(geo, mat(map)); m.position.y = dy; m.castShadow = m.receiveShadow = true; g.add(m); root.add(g); return g; };
+  J.torso = new THREE.Mesh(boxUV(new THREE.BoxGeometry(2, 2, 1), FACE_MAP.torso), mat(T)); J.torso.position.y = 3; J.torso.castShadow = J.torso.receiveShadow = true; root.add(J.torso);
+  const limb = n => boxUV(new THREE.BoxGeometry(1, 2, 1), FACE_MAP[n]);
+  J.rArm = part(limb("rightArm"), A, -1.5, 4, -1); J.lArm = part(limb("leftArm"), A, 1.5, 4, -1);
+  J.rLeg = part(limb("rightLeg"), Lg, -.5, 2, -1); J.lLeg = part(limb("leftLeg"), Lg, .5, 2, -1);
+  for (const [k, arm] of [["rHand", J.rArm], ["lHand", J.lArm]]) { J[k] = new THREE.Group(); J[k].position.y = -1.75; arm.add(J[k]); }
+  J.head = new THREE.Group(); J.head.position.y = 4; root.add(J.head); // neck pivot
+  J.headC = new THREE.Group(); J.headC.position.y = .6; J.head.add(J.headC); // head centre = origin of every head accessory
+  const skull = new THREE.Mesh(new RoundedBoxGeometry(1.2, 1.2, 1.2, 4, .22), new THREE.MeshStandardMaterial({ color: c.skin, roughness: .55 }));
+  skull.castShadow = skull.receiveShadow = true; J.headC.add(skull);
+  J.face = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), new THREE.MeshStandardMaterial({ map: faceTex(c.face), transparent: true, roughness: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  J.face.position.z = .605; J.headC.add(J.face);
+  const av = { root, J }; for (const id of c.accessories || []) attach(av, id); return av;
+}
+function setFace(av, id) { av.J.face.material.map = faceTex(id); av.J.face.material.needsUpdate = true; } // expression change = swap the face image
+function attach(av, id) {
+  const a = BYID[id], src = ASSET[id]; if (!a || !src) return;
+  const s = src.clone(true); s.position.fromArray(a.offset || [0, 0, 0]); s.rotation.set(...(a.rotation || [0, 0, 0]).map(d => d * Math.PI / 180)); s.scale.setScalar(a.scale || 1);
+  s.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  ({ head: av.J.headC, torso: av.J.torso, hand_r: av.J.rHand, hand_l: av.J.lHand })[a.attach || "head"].add(s);
+}
+// Joint cheat-sheet (radians): arm forward rArm.rotation.x = -PI/2 | arms out rArm.rotation.z = -PI/2, lArm.rotation.z = +PI/2
+// walking: legs rotation.x = +-sin(phase)*.7 (opposite), arms opposite to the legs | head turn J.head.rotation.y | lean J.torso is fixed, rotate `root` instead.
+
+const out = document.getElementById("out"), lines = [];
+const say = (ok, msg) => { lines.push((ok ? "[OK]    " : "[FALLA] ") + msg); out.textContent = lines.join("\n"); };
+window.__done = false;
+async function main() {
+  say(true, "Base: " + ASSET_BASE);
+  await loadManifest();
+  const n = k => MANIFEST[k].length;
+  if (MISSING.includes("manifest.json")) { say(false, "No se pudo leer manifest.json. Revisa USUARIO/REPO/tag en ASSET_BASE y que el repositorio sea publico."); window.__done = true; return; }
+  say(true, `manifest.json: ${n("faces")} caras, ${n("shirts")} camisas, ${n("pants")} pantalones, ${n("accessories")} accesorios, ${n("props")} props, ${n("cast")} personajes`);
+  const ids = MANIFEST.cast.flatMap(c => [c.shirt, c.pants, c.face, ...(c.accessories || [])]).filter(Boolean);
+  
+  await loadAssets(ids);
+  say(MISSING.length === 0, `Recursos descargados: ${Object.keys(ASSET).length}/${new Set(ids).size}` + (MISSING.length ? "  | faltan: " + MISSING.join(", ") : ""));
+
+  const canvas = document.getElementById("c");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(canvas.width, canvas.height, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7ec8ff);
+  scene.add(new THREE.HemisphereLight(0xdff0ff, 0x9a8a78, 1.4));
+  const sun = new THREE.DirectionalLight(0xfff0d6, 2.8); sun.position.set(8, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -6, near: 1, far: 50 }); scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xf0b070, roughness: .9 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const avatars = MANIFEST.cast.map((c, i) => {
+    const av = makeAvatar(c); av.root.position.x = (i - (MANIFEST.cast.length - 1) / 2) * 4.2; av.root.position.z = 0; scene.add(av.root);
+    av.J.rArm.rotation.z = -.25; av.J.lArm.rotation.z = .25; if (c.accessories?.includes("blaster-toy")) { av.J.rArm.rotation.set(-Math.PI / 2, 0, -.15); }
+    return av;
+  });
+  
+  const cam = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, .1, 200);
+  window.shot = (pos, look) => { cam.position.set(...pos); cam.lookAt(...look); renderer.render(scene, cam); };
+  window.scene = scene; window.avatars = avatars;
+  window.shot([0, 4.4, 17], [0, 2.7, 0]);
+  const t = document.createElement("canvas"); t.width = t.height = 64; const g = t.getContext("2d"); g.drawImage(canvas, 0, 0, 64, 64);
+  const d = g.getImageData(0, 0, 64, 64).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+  const avg = s / (d.length / 4 * 3);
+  say(avg > 8, "Render WebGL: brillo medio " + avg.toFixed(0) + "/255");
+  say(typeof VideoEncoder !== "undefined", "WebCodecs VideoEncoder (necesario para Exportar MP4)");
+  say(typeof AudioEncoder !== "undefined", "WebCodecs AudioEncoder (audio del MP4)");
+  const bad = lines.filter(l => l.startsWith("[FALLA]")).length;
+  out.textContent += "\n\n" + (bad ? "Hay " + bad + " falla(s): copia este texto y pegaselo a Claude." : "TODO OK: la skill podra leer tu repositorio desde este entorno.");
+  window.__done = true;
+}
+main().catch(e => { say(false, "Error: " + e.message); window.__done = true; });
+
+</script></body></html>

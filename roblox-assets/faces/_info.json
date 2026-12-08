@@ -1,0 +1,32 @@
+{
+ "neutral": {
+  "desc": "calm, neutral dots and a straight mouth"
+ },
+ "happy": {
+  "desc": "smiling, happy"
+ },
+ "laugh": {
+  "desc": "big laugh, closed eyes, open mouth with tongue"
+ },
+ "shocked": {
+  "desc": "shocked, wide eyes, round open mouth"
+ },
+ "scared": {
+  "desc": "scared, wide eyes, wobbly mouth, sweat drop"
+ },
+ "angry": {
+  "desc": "angry, slanted brows, gritted teeth"
+ },
+ "smug": {
+  "desc": "smug, half-lidded eyes, smirk"
+ },
+ "sleepy": {
+  "desc": "sleepy, closed eyes, small mouth, floating Z"
+ },
+ "crying": {
+  "desc": "crying, closed eyes, frown, tears"
+ },
+ "heart-eyes": {
+  "desc": "in love, red heart eyes, big smile"
+ }
+}

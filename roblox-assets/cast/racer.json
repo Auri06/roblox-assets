@@ -1,0 +1,12 @@
+{
+ "id": "racer",
+ "description": "racer: messy brown hair, blue racing jacket, khaki pants, holding a blaster",
+ "skin": "#d9a066",
+ "shirt": "shirt-racing-blue",
+ "pants": "pants-khaki",
+ "face": "shocked",
+ "accessories": [
+  "hair-messy-brown",
+  "blaster-toy"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "beard-black-short": {
+  "desc": "short black beard with sideburns"
+ },
+ "beard-white-long": {
+  "desc": "long white beard with mustache"
+ },
+ "mustache-black": {
+  "desc": "thick black mustache with curled ends"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "id": "rookie",
+ "description": "cheerful rookie: red cap, pink jersey, jeans",
+ "skin": "#f1c27d",
+ "shirt": "shirt-jersey-pink",
+ "pants": "pants-jeans-blue",
+ "face": "happy",
+ "accessories": [
+  "hat-cap-red"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "shirt-flame-black": {
+  "desc": "black long-sleeve shirt with a flame hem and red cuffs"
+ },
+ "shirt-jersey-pink": {
+  "desc": "pink sports jersey with a white number 7 and white stripes"
+ },
+ "shirt-police-navy": {
+  "desc": "navy police uniform shirt with a gold badge and black belt on the chest and POLICE on the back"
+ },
+ "shirt-racing-blue": {
+  "desc": "blue racing jacket with orange sleeves and a white RACING patch"
+ },
+ "shirt-science-white": {
+  "desc": "light gray science lab shirt with green hem and cuffs, a flask icon on the chest and an atom logo on the back"
+ },
+ "shirt-white-tee": {
+  "desc": "plain white short-sleeve T-shirt (bare forearms)"
+ }
+}

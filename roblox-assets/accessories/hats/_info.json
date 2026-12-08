@@ -1,0 +1,20 @@
+{
+ "hat-beanie-yellow": {
+  "desc": "yellow knit beanie with white pom-pom"
+ },
+ "hat-cap-red": {
+  "desc": "red baseball cap with brim"
+ },
+ "hat-crown-gold": {
+  "desc": "golden crown with a red gem"
+ },
+ "hat-wizard-purple": {
+  "desc": "tall purple wizard hat with a gold band"
+ },
+ "helmet-construction-yellow": {
+  "desc": "yellow construction hard hat"
+ },
+ "helmet-knight-gray": {
+  "desc": "gray knight helmet with a red crest and open face"
+ }
+}

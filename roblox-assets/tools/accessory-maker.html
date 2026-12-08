@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creador de accesorios Roblox (.glb)</title>
+<!--
+  Creador de accesorios para el repositorio roblox-assets.
+  Abre este archivo en tu navegador (necesita internet para cargar three.js).
+  Convenciones que ya cumple al exportar: 1 unidad = 1 stud, la cabeza es un cubo de 1.2 centrado en el origen y mira a +Z,
+  los objetos de mano salen hacia -Y y los de espalda se miden desde el centro del torso.
+-->
+<style>
+:root{--bg:#14161f;--panel:#1b1e2a;--line:#2c3144;--txt:#e9ebf3;--mut:#9aa2ba;--acc:#4da3ff;--ok:#3ecf8e;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{display:grid;grid-template-columns:1fr 372px;height:100%}
+#view{position:relative;min-height:260px;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:10px;bottom:10px;right:10px;color:var(--mut);font-size:12px;pointer-events:none;text-shadow:0 1px 2px #000}
+#panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 14px 40px}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:18px 0 8px;display:flex;justify-content:space-between;gap:8px}
+p{margin:4px 0}.mut{color:var(--mut)}
+section{border-top:1px solid var(--line);margin-top:6px}
+label{display:block;margin:6px 0;color:var(--mut)}
+label.inline{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+input,select,button{font:inherit;color:var(--txt);background:#252a3b;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=text],select{width:100%;margin-top:3px}
+input[type=number]{width:100%;min-width:0;padding:5px 6px}
+input[type=color]{padding:0;width:34px;height:26px;border-radius:5px;background:none;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc)}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04101f;font-weight:700}
+button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.row3{display:grid;grid-template-columns:62px 1fr 1fr 1fr;gap:5px;align-items:center;margin:5px 0;color:var(--mut)}
+#list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.item{display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}.item.sel{background:#26334d}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid #0006;flex:none}
+.item small{color:var(--mut);margin-left:auto}
+#msg{min-height:20px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#ffc857}
+input.invalid{border-color:var(--bad)}
+@media (max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:52vh 1fr}#panel{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <div id="view"><canvas id="c"></canvas><div id="hud">Arrastra para girar · rueda para acercar · clic en una pieza para elegirla · W mover · E rotar · R escalar · Supr borrar · Ctrl+D duplicar</div></div>
+  <aside id="panel">
+    <h1>Creador de accesorios</h1>
+    <p class="mut">Arma pelo, gorros, cascos, barbas, gafas y objetos con bloques, míralos sobre el maniquí y descarga un .glb listo para tu repositorio.</p>
+    <section>
+      <h2>1. Accesorio</h2>
+      <label>Plantilla de partida <select id="tpl"></select></label>
+      <label>Id (será el nombre del archivo) <input type="text" id="aid" value="mi-accesorio" spellcheck="false"></label>
+      <label>Categoría <select id="cat">
+        <option value="hair">Pelo → accessories/hair</option><option value="hats">Gorros y cascos → accessories/hats</option>
+        <option value="glasses">Gafas → accessories/glasses</option><option value="masks">Máscaras → accessories/masks</option><option value="face">Barbas y bigotes → accessories/face</option>
+        <option value="held">Objeto en la mano → accessories/held</option><option value="back">Espalda (mochila, capa) → accessories/back</option></select></label>
+      <label>Descripción corta (la lee la skill para elegir) <input type="text" id="adesc" placeholder="ej. red baseball cap"></label>
+      <div class="btns"><label class="inline">Piel <input type="color" id="skin" value="#e9b98f"></label><label class="inline"><input type="checkbox" id="showMan" checked> Maniquí</label><label class="inline"><input type="checkbox" id="showFace" checked> Cara</label><label class="inline"><input type="checkbox" id="showOrg"> Origen</label></div>
+      <div class="btns" id="views"></div>
+    </section>
+    <section>
+      <h2>2. Piezas <span id="stats" class="mut"></span></h2>
+      <div class="btns" id="addbtns"></div>
+      <div id="list"></div>
+      <div class="btns"><button id="dup">Duplicar</button><button id="del">Eliminar</button><label class="inline"><input type="checkbox" id="snap" checked> Ajuste a la cuadrícula</label></div>
+      <div class="btns" id="modes"></div>
+    </section>
+    <section id="sel">
+      <h2>3. Pieza elegida</h2>
+      <label>Nombre <input type="text" id="pName"></label>
+      <div class="btns"><label class="inline">Color <input type="color" id="pColor"></label><label class="inline"><input type="checkbox" id="pMirror"> Espejo (copia al otro lado)</label><label class="inline">Lados <select id="pSeg"><option>6</option><option>8</option><option>12</option><option>16</option></select></label></div>
+      <div class="row3"><span>Posición</span><input type="number" step="0.05" data-k="pos" data-i="0"><input type="number" step="0.05" data-k="pos" data-i="1"><input type="number" step="0.05" data-k="pos" data-i="2"></div>
+      <div class="row3"><span>Tamaño</span><input type="number" step="0.05" min="0.02" data-k="size" data-i="0"><input type="number" step="0.05" min="0.02" data-k="size" data-i="1"><input type="number" step="0.05" min="0.02" data-k="size" data-i="2"></div>
+      <div class="row3"><span>Giro °</span><input type="number" step="5" data-k="rot" data-i="0"><input type="number" step="5" data-k="rot" data-i="1"><input type="number" step="5" data-k="rot" data-i="2"></div>
+      <p class="mut">Ejes: X derecha, Y arriba, Z hacia el frente de la cara. No uses espejo en piezas con X = 0.</p>
+    </section>
+    <section>
+      <h2>4. Exportar</h2>
+      <div class="btns"><button class="primary" id="btnGlb">Descargar .glb</button><button id="btnInfo">Copiar línea para _info.json</button></div>
+      <p id="dest" class="mut"></p>
+      <div class="btns"><button id="btnSave">Guardar proyecto</button><button id="btnLoad">Abrir proyecto</button><input type="file" id="file" accept=".json" hidden></div>
+      <p id="msg"></p>
+    </section>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { TransformControls } from "three/addons/controls/TransformControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+
+const $ = s => document.querySelector(s), D = Math.PI / 180;
+const CAT = { // carpeta del repo, punto de anclaje y vista inicial por categoría
+  hair: { folder: "hair", attach: "head", target: [0, .2, 0], dist: 6.4 }, hats: { folder: "hats", attach: "head", target: [0, .35, 0], dist: 6.6 },
+  glasses: { folder: "glasses", attach: "head", target: [0, 0, 0], dist: 5.2 }, masks: { folder: "masks", attach: "head", target: [0, 0, 0], dist: 5.4 }, face: { folder: "face", attach: "head", target: [0, -.15, 0], dist: 5.6 },
+  held: { folder: "held", attach: "hand_r", target: [0, -.8, 0], dist: 7.2 }, back: { folder: "back", attach: "torso", target: [0, 0, -.2], dist: 10.5 } };
+
+// ---------------------------------------------------------------- escena
+const canvas = $("#c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x232838);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x806e5c, 1.5));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(4, 7, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xa9c4ff, 1.0); rim.position.set(-6, 3, -5); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(32, 1, .05, 100);
+const orbit = new OrbitControls(cam, canvas); orbit.enableDamping = true; orbit.dampingFactor = .12;
+function resize() { const r = $("#view").getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe($("#view")); resize();
+const state = { cat: "hair" };
+function view(name) {
+  const c = CAT[state.cat], dirs = { front: [0, .05, 1], side: [1, .05, 0], back: [0, .05, -1], top: [0, 1, .001], quarter: state.cat === "back" ? [-.55, .3, -.8] : [.55, .3, .8] };
+  const v = new THREE.Vector3(...dirs[name]).normalize().multiplyScalar(c.dist);
+  cam.position.copy(new THREE.Vector3(...c.target).add(v)); orbit.target.set(...c.target); orbit.update();
+}
+
+// ---------------------------------------------------------------- maniqui y origen
+const mannequin = new THREE.Group(); scene.add(mannequin);
+const origin = new THREE.Group(); scene.add(origin);
+{ const s = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff3df0, depthTest: false })); s.renderOrder = 10;
+  const ax = new THREE.AxesHelper(.5); ax.material.depthTest = false; ax.renderOrder = 10; origin.add(s, ax); origin.visible = false; }
+function faceTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"); g.fillStyle = g.strokeStyle = "#15151c";
+  for (const x of [44, 84]) { g.beginPath(); g.ellipse(x, 50, 6, 10, 0, 0, 7); g.fill(); }
+  g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.arc(64, 74, 26, .35, Math.PI - .35); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const faceTex = faceTexture();
+function buildMannequin() {
+  mannequin.clear();
+  const skin = new THREE.MeshStandardMaterial({ color: $("#skin").value, roughness: .6 }), shirt = new THREE.MeshStandardMaterial({ color: 0x5f6d8f, roughness: .7 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); mannequin.add(m); return m; };
+  const head = y => { add(new RoundedBoxGeometry(1.2, 1.2, 1.2, 4, .22), skin, 0, y, 0);
+    if ($("#showFace").checked) { const f = add(new THREE.PlaneGeometry(.8, .8), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 0, y, .605); f.name = "face"; } };
+  if (state.cat === "held") { add(new THREE.BoxGeometry(1, 2, 1), skin, 0, .75, 0); }
+  else if (state.cat === "back") { add(new THREE.BoxGeometry(2, 2, 1), shirt, 0, 0, 0); head(1.6); add(new THREE.BoxGeometry(1, 2, 1), skin, -1.5, 0, 0); add(new THREE.BoxGeometry(1, 2, 1), skin, 1.5, 0, 0); add(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0x3a4766, roughness: .7 }), 0, -2, 0); }
+  else { head(0); add(new THREE.BoxGeometry(2, 2, 1), shirt, 0, -1.6, 0); add(new THREE.BoxGeometry(1, 2, 1), skin, -1.5, -1.6, 0); add(new THREE.BoxGeometry(1, 2, 1), skin, 1.5, -1.6, 0); }
+  mannequin.visible = $("#showMan").checked;
+}
+
+// ---------------------------------------------------------------- geometrias unitarias (caja de 1x1x1 centrada)
+function wedgeGeo() {
+  const L0 = [-.5, -.5, -.5], L1 = [-.5, -.5, .5], L2 = [-.5, .5, -.5], R0 = [.5, -.5, -.5], R1 = [.5, -.5, .5], R2 = [.5, .5, -.5];
+  const tris = [[L0, L1, L2], [R0, R2, R1], [L0, R0, R1], [L0, R1, L1], [L0, L2, R2], [L0, R2, R0], [L1, R1, R2], [L1, R2, L2]];
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tris.flat(2), 3)); g.computeVertexNormals(); return g;
+}
+function domeGeo(seg) {
+  const top = new THREE.SphereGeometry(.5, seg, Math.max(3, Math.round(seg / 3)), 0, Math.PI * 2, 0, Math.PI / 2); top.scale(1, 2, 1); top.translate(0, -.5, 0);
+  const cap = new THREE.CircleGeometry(.5, seg); cap.rotateX(Math.PI / 2); cap.translate(0, -.5, 0); return mergeGeometries([top, cap]);
+}
+function unitGeo(type, seg) {
+  switch (type) {
+    case "box": return new THREE.BoxGeometry(1, 1, 1);
+    case "cylinder": return new THREE.CylinderGeometry(.5, .5, 1, seg, 1);
+    case "cone": return new THREE.CylinderGeometry(0, .5, 1, seg, 1);
+    case "sphere": return new THREE.SphereGeometry(.5, seg, Math.max(4, Math.round(seg / 2)));
+    case "dome": return domeGeo(seg);
+    case "wedge": return wedgeGeo();
+  }
+}
+const TYPES = [["box", "Caja"], ["cylinder", "Cilindro"], ["cone", "Cono"], ["sphere", "Esfera"], ["dome", "Domo"], ["wedge", "Cuña"]];
+const TYPE_NAME = Object.fromEntries(TYPES);
+
+// ---------------------------------------------------------------- piezas
+const group = new THREE.Group(); scene.add(group);
+const parts = []; let selected = null, nextId = 1;
+function makePart(o) {
+  const p = { id: nextId++, name: o.name || TYPE_NAME[o.type], type: o.type, color: o.color || "#cccccc", pos: [...(o.pos || [0, 0, 0])], size: [...(o.size || [.5, .5, .5])], rot: [...(o.rot || [0, 0, 0])], mirror: !!o.mirror, seg: o.seg || 12 };
+  const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: .6 });
+  p.mesh = new THREE.Mesh(unitGeo(p.type, p.seg), mat); p.mir = new THREE.Mesh(p.mesh.geometry, mat);
+  p.mesh.userData.part = p.mir.userData.part = p; group.add(p.mesh, p.mir); parts.push(p); apply(p); return p;
+}
+function apply(p) {
+  p.size = p.size.map(v => Math.max(.02, Math.abs(+v) || .02));
+  p.mesh.position.set(...p.pos); p.mesh.scale.set(...p.size); p.mesh.rotation.set(p.rot[0] * D, p.rot[1] * D, p.rot[2] * D); p.mesh.material.color.set(p.color);
+  p.mir.visible = p.mirror; p.mir.position.set(-p.pos[0], p.pos[1], p.pos[2]); p.mir.scale.set(...p.size); p.mir.rotation.set(p.rot[0] * D, -p.rot[1] * D, -p.rot[2] * D);
+}
+function removePart(p) { if (selected === p) select(null); group.remove(p.mesh, p.mir); p.mesh.geometry.dispose(); p.mesh.material.dispose(); parts.splice(parts.indexOf(p), 1); }
+function clearParts() { [...parts].forEach(removePart); }
+const tc = new TransformControls(cam, canvas); tc.setSize(.8); scene.add(tc);
+tc.addEventListener("dragging-changed", e => { orbit.enabled = !e.value; });
+tc.addEventListener("objectChange", () => {
+  const p = selected; if (!p) return; const m = p.mesh;
+  p.pos = m.position.toArray(); p.size = m.scale.toArray().map(v => Math.max(.02, Math.abs(v))); p.rot = [m.rotation.x / D, m.rotation.y / D, m.rotation.z / D];
+  apply(p); refreshFields(); stats();
+});
+function select(p) { selected = p; if (p) tc.attach(p.mesh); else tc.detach(); refreshFields(); renderList(); }
+function setMode(m) { tc.setMode(m); document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); }
+function applySnap() { const on = $("#snap").checked; tc.setTranslationSnap(on ? .05 : null); tc.setRotationSnap(on ? 5 * D : null); tc.setScaleSnap(on ? .05 : null); }
+
+// ---------------------------------------------------------------- interfaz
+const r3 = v => Math.round(v * 1000) / 1000;
+function renderList() {
+  const el = $("#list"); el.innerHTML = "";
+  parts.forEach(p => { const d = document.createElement("div"); d.className = "item" + (p === selected ? " sel" : "");
+    d.innerHTML = `<span class="sw" style="background:${p.color}"></span><span>${p.name.replace(/</g, "&lt;")}</span><small>${TYPE_NAME[p.type]}${p.mirror ? " ×2" : ""}</small>`; d.onclick = () => select(p); el.appendChild(d); });
+}
+function refreshFields() {
+  const p = selected, on = !!p; $("#sel").style.opacity = on ? 1 : .45;
+  document.querySelectorAll("#sel input,#sel select").forEach(i => { i.disabled = !on; });
+  if (!p) return;
+  $("#pName").value = p.name; $("#pColor").value = p.color; $("#pMirror").checked = p.mirror; $("#pSeg").value = p.seg;
+  document.querySelectorAll("#sel [data-k]").forEach(i => { i.value = r3(p[i.dataset.k][+i.dataset.i]); });
+}
+function triCount() { return parts.reduce((n, p) => { const g = p.mesh.geometry, t = (g.index ? g.index.count : g.attributes.position.count) / 3; return n + t * (p.mirror ? 2 : 1); }, 0); }
+function stats() {
+  const t = triCount(), cls = t > 6000 ? "bad" : t > 2500 ? "warn" : "ok";
+  $("#stats").innerHTML = `${parts.length} piezas · <span class="${cls}">${t} triángulos</span>`;
+}
+function validId() { return /^[a-z0-9]+(-[a-z0-9]+)*$/.test($("#aid").value); }
+function destText() {
+  const ok = validId(); $("#aid").classList.toggle("invalid", !ok);
+  $("#dest").textContent = ok ? `Guárdalo en: accessories/${CAT[state.cat].folder}/${$("#aid").value}.glb (anclaje: ${CAT[state.cat].attach})` : "El id va en minúsculas, números y guiones, sin espacios ni tildes (ej. gorro-rojo).";
+}
+function toast(t, cls = "ok") { const m = $("#msg"); m.className = cls; m.textContent = t; }
+function setCategory(c) { state.cat = c; $("#cat").value = c; buildMannequin(); destText(); }
+TYPES.forEach(([t, n]) => { const b = document.createElement("button"); b.textContent = "+ " + n; b.onclick = () => {
+  const at = state.cat === "held" ? [0, -.6, 0] : state.cat === "back" ? [0, 0, -.8] : [0, .8, 0]; const p = makePart({ type: t, pos: at, size: [.5, .5, .5], color: "#c9ced9" }); select(p); stats(); }; $("#addbtns").appendChild(b); });
+[["translate", "Mover (W)"], ["rotate", "Rotar (E)"], ["scale", "Escalar (R)"]].forEach(([m, n]) => { const b = document.createElement("button"); b.textContent = n; b.dataset.m = m; b.onclick = () => setMode(m); $("#modes").appendChild(b); });
+[["front", "Frente"], ["side", "Lado"], ["back", "Atrás"], ["top", "Arriba"], ["quarter", "3/4"]].forEach(([v, n]) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => view(v); $("#views").appendChild(b); });
+$("#sel").addEventListener("input", e => {
+  const t = e.target, p = selected; if (!p) return;
+  if (t.dataset.k) { p[t.dataset.k][+t.dataset.i] = parseFloat(t.value) || 0; }
+  else if (t.id === "pName") { p.name = t.value; renderList(); return; }
+  else if (t.id === "pColor") { p.color = t.value; renderList(); }
+  else if (t.id === "pMirror") { p.mirror = t.checked; renderList(); }
+  else if (t.id === "pSeg") { p.seg = +t.value; const g = unitGeo(p.type, p.seg); p.mesh.geometry.dispose(); p.mesh.geometry = g; p.mir.geometry = g; }
+  apply(p); stats();
+});
+$("#dup").onclick = () => { if (!selected) return; const s = selected, p = makePart({ ...s, pos: [s.pos[0] + .1, s.pos[1], s.pos[2]], name: s.name + " copia" }); select(p); stats(); };
+$("#del").onclick = () => { if (selected) { removePart(selected); renderList(); stats(); } };
+$("#snap").onchange = applySnap;
+$("#cat").onchange = e => { setCategory(e.target.value); view("quarter"); };
+["#skin", "#showMan", "#showFace"].forEach(s => $(s).addEventListener("input", buildMannequin));
+$("#showOrg").onchange = e => { origin.visible = e.target.checked; };
+$("#aid").addEventListener("input", destText);
+addEventListener("keydown", e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "w") setMode("translate"); else if (k === "e") setMode("rotate"); else if (k === "r") setMode("scale");
+  else if (k === "delete" || k === "backspace") $("#del").click(); else if (k === "d" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#dup").click(); }
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener("pointerup", e => {
+  if (!down || tc.dragging || tc.axis) { down = null; return; } const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (moved > 4) return;
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(group.children, false).find(h => h.object.visible); if (hit) select(hit.object.userData.part); else select(null);
+});
+
+// ---------------------------------------------------------------- exportar
+function buildExportMesh() {
+  const list = [], add = (p, mesh) => {
+    mesh.updateMatrix(); let g = mesh.geometry.clone(); if (g.index) g = g.toNonIndexed(); if (g.attributes.uv) g.deleteAttribute("uv"); g.applyMatrix4(mesh.matrix);
+    const c = new THREE.Color(p.color), n = g.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); list.push(g); };
+  for (const p of parts) { add(p, p.mesh); if (p.mirror) add(p, p.mir); }
+  if (!list.length) return null;
+  const m = new THREE.Mesh(mergeGeometries(list, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: 0 })); m.name = $("#aid").value || "accessory"; return m;
+}
+function exportGLB() {
+  return new Promise((res, rej) => { const m = buildExportMesh(); if (!m) return rej(new Error("Agrega al menos una pieza.")); new GLTFExporter().parse(m, res, rej, { binary: true }); });
+}
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$("#btnGlb").onclick = async () => {
+  if (!validId()) return toast("Corrige el id antes de exportar.", "bad");
+  try { const buf = await exportGLB(), id = $("#aid").value; download(new Blob([buf], { type: "model/gltf-binary" }), id + ".glb");
+    toast(`Descargado ${id}.glb (${(buf.byteLength / 1024).toFixed(1)} KB). Cópialo a accessories/${CAT[state.cat].folder}/ y pega la línea de _info.json.`); } catch (e) { toast("Error: " + e.message, "bad"); }
+};
+function infoLine() { return `"${$("#aid").value}": { "desc": ${JSON.stringify($("#adesc").value.trim() || $("#aid").value.replace(/-/g, " "))} }`; }
+$("#btnInfo").onclick = async () => {
+  const t = infoLine(); try { await navigator.clipboard.writeText(t); toast("Copiado. Pégalo dentro de accessories/" + CAT[state.cat].folder + "/_info.json: " + t); } catch (e) { toast("Cópialo a mano: " + t, "warn"); }
+};
+$("#btnSave").onclick = () => {
+  const data = { v: 1, id: $("#aid").value, cat: state.cat, desc: $("#adesc").value, skin: $("#skin").value, parts: parts.map(({ name, type, color, pos, size, rot, mirror, seg }) => ({ name, type, color, pos, size, rot, mirror, seg })) };
+  download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), $("#aid").value + ".proyecto.json"); toast("Proyecto guardado.");
+};
+$("#btnLoad").onclick = () => $("#file").click();
+$("#file").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { loadData(JSON.parse(await f.text())); toast("Proyecto abierto."); } catch (err) { toast("No se pudo abrir: " + err.message, "bad"); } e.target.value = ""; };
+function loadData(d) {
+  clearParts(); $("#aid").value = d.id || "mi-accesorio"; $("#adesc").value = d.desc || ""; if (d.skin) $("#skin").value = d.skin; setCategory(d.cat in CAT ? d.cat : "hair");
+  (d.parts || []).forEach(makePart); select(parts[0] || null); renderList(); stats(); view("quarter");
+}
+
+// ---------------------------------------------------------------- plantillas
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const P = (type, name, pos, size, color, o = {}) => ({ type, name, pos, size, color, rot: o.rot || [0, 0, 0], mirror: !!o.mirror, seg: o.seg || 12 });
+const TPL = [
+  { id: "hair-spiky-gray", cat: "hair", desc: "gray spiky messy hair (elderly or punk look)", make() { const r = rng(3), o = [P("box", "Corona", [0, .56, -.02], [1.28, .18, 1.28], "#8f949c"), P("box", "Nuca", [0, .12, -.62], [1.28, .92, .12], "#8f949c"), P("box", "Patilla", [.63, .3, -.05], [.1, .5, 1], "#8f949c", { mirror: 1 })];
+    for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 1; iz++) { const h = .36 + r() * .16; o.push(P("cone", "Pico", [ix * .26 + (r() - .5) * .08, .62 + h / 2, iz * .28 - .1 + (r() - .5) * .08], [.3, h, .3], (ix + iz) % 2 ? "#b5bac2" : "#9ea3ab", { rot: [(r() - .5) * 28, 0, (r() - .5) * 28], seg: 6 })); } return o; } },
+  { id: "hair-messy-brown", cat: "hair", desc: "messy short brown hair", make() { const r = rng(9), o = [P("box", "Corona", [0, .56, -.02], [1.28, .2, 1.28], "#5a3a22"), P("box", "Nuca", [0, .1, -.62], [1.28, .95, .12], "#5a3a22"), P("box", "Patilla", [.63, .25, 0], [.1, .6, 1.05], "#5a3a22", { mirror: 1 }), P("box", "Flequillo", [0, .58, .58], [1, .16, .14], "#5a3a22")];
+    for (let i = 0; i < 14; i++) o.push(P("box", "Mechón", [(r() - .5) * 1.1, .68 + r() * .12, -.55 + r() * 1], [.22 + r() * .18, .18 + r() * .12, .22 + r() * .18], r() > .4 ? "#6e4a2c" : "#4b2f1a", { rot: [(r() - .5) * 50, r() * 90, (r() - .5) * 50] })); return o; } },
+  { id: "hair-bun-brown", cat: "hair", desc: "brown hair with a bun and a pink hair tie", make: () => [P("box", "Corona", [0, .56, -.02], [1.28, .2, 1.28], "#6b3f24"), P("box", "Nuca", [0, 0, -.62], [1.28, 1.1, .12], "#6b3f24"), P("box", "Patilla", [.63, .15, 0], [.1, .8, 1.05], "#6b3f24", { mirror: 1 }), P("box", "Flequillo", [0, .58, .58], [1, .18, .14], "#6b3f24"), P("sphere", "Moño", [0, .98, -.28], [.6, .6, .6], "#7d4a2b"), P("box", "Liga", [0, .74, -.28], [.5, .08, .5], "#e0409a")] },
+  { id: "hair-long-black", cat: "hair", desc: "long straight black hair down to the shoulders", make: () => [P("box", "Corona", [0, .56, -.02], [1.28, .2, 1.28], "#16161c"), P("box", "Espalda", [0, -.35, -.64], [1.3, 1.7, .16], "#16161c"), P("box", "Lado", [.64, -.05, -.18], [.12, 1.3, .9], "#16161c", { mirror: 1 }), P("box", "Flequillo", [0, .56, .58], [1, .2, .14], "#16161c"), P("box", "Mechón", [.5, -.1, .58], [.16, .9, .1], "#1f1f27", { mirror: 1 })] },
+  { id: "hair-afro-black", cat: "hair", desc: "big round black afro", make: () => [P("dome", "Copa", [0, .95, -.3], [2, .9, 2], "#1b1b22", { seg: 14 }), P("sphere", "Volumen trasero", [0, .05, -.55], [1.7, 1.5, 1], "#1b1b22", { seg: 14 })] },
+  { id: "hair-mohawk-green", cat: "hair", desc: "green mohawk", make() { const o = [P("box", "Base", [0, .6, -.02], [.34, .08, 1.2], "#1f8f3a")]; for (let i = 0; i < 7; i++) { const h = .6 - Math.abs(i - 3) * .07; o.push(P("box", "Cresta", [0, .62 + h / 2, .5 - i * .17], [.16, h, .2], i % 2 ? "#25b04b" : "#2fd05a")); } return o; } },
+  { id: "hat-cap-red", cat: "hats", desc: "red baseball cap with brim", make: () => [P("dome", "Copa", [0, .7, 0], [1.52, .56, 1.52], "#d8342c", { seg: 14 }), P("box", "Banda", [0, .46, 0], [1.3, .14, 1.3], "#a82320"), P("box", "Visera", [0, .5, .85], [1.1, .06, .5], "#a82320"), P("sphere", "Botón", [0, .98, 0], [.14, .14, .14], "#a82320", { seg: 8 })] },
+  { id: "hat-beanie-yellow", cat: "hats", desc: "yellow knit beanie with white pom-pom", make: () => [P("dome", "Copa", [0, .71, 0], [1.5, .62, 1.5], "#f2c230", { seg: 14 }), P("cylinder", "Borde", [0, .5, 0], [1.62, .24, 1.62], "#d9a516", { seg: 16 }), P("sphere", "Pompón", [0, 1.1, 0], [.34, .34, .34], "#fff4c4", { seg: 8 })] },
+  { id: "hat-crown-gold", cat: "hats", desc: "golden crown with a red gem", make() { const o = [P("box", "Aro", [0, .65, 0], [1.3, .22, 1.3], "#f5c518"), P("sphere", "Gema", [0, .66, .66], [.16, .16, .1], "#d8342c", { seg: 8 })];
+    [[.55, .55], [-.55, .55], [.55, -.55], [-.55, -.55], [0, .6], [0, -.6], [.6, 0], [-.6, 0]].forEach(([x, z]) => o.push(P("cone", "Punta", [x, .9, z], [.22, .36, .22], "#f5c518", { seg: 6 }))); return o; } },
+  { id: "hat-wizard-purple", cat: "hats", desc: "tall purple wizard hat with a gold band", make: () => [P("cylinder", "Ala", [0, .55, 0], [1.9, .06, 1.9], "#5b2a86", { seg: 16 }), P("cone", "Copa", [0, 1.25, 0], [1.1, 1.4, 1.1], "#7a3bb5", { rot: [0, 0, 8], seg: 12 }), P("cylinder", "Banda", [0, .64, 0], [1.2, .14, 1.2], "#f5c518", { seg: 16 })] },
+  { id: "helmet-construction-yellow", cat: "hats", desc: "yellow construction hard hat", make: () => [P("box", "Casquete", [0, .52, 0], [1.34, .44, 1.34], "#f5c518"), P("dome", "Domo", [0, .91, 0], [1.2, .34, 1.2], "#f5c518", { seg: 12 }), P("box", "Visera", [0, .33, .82], [1.1, .07, .5], "#e0ac00"), P("box", "Borde", [0, .32, 0], [1.4, .06, 1.4], "#e0ac00"), P("box", "Cresta", [0, 1.04, 0], [.2, .1, 1], "#e0ac00")] },
+  { id: "helmet-knight-gray", cat: "hats", desc: "gray knight helmet with a red crest and open face", make: () => [P("dome", "Casco", [0, .7, 0], [1.46, .8, 1.46], "#aeb4c0", { seg: 14 }), P("box", "Casquete", [0, .45, 0], [1.34, .3, 1.34], "#aeb4c0"), P("box", "Frontal", [0, .34, .64], [1.3, .1, .1], "#8f96a3"), P("box", "Nariz", [0, .1, .65], [.14, .55, .08], "#9aa1ae"), P("box", "Nuca", [0, -.1, -.66], [1.38, .9, .12], "#aeb4c0"), P("box", "Lateral", [.66, -.02, -.05], [.12, .8, 1.1], "#9aa1ae", { mirror: 1 }), P("box", "Cresta", [0, 1.2, -.05], [.14, .3, .9], "#d8342c")] },
+  { id: "beard-white-long", cat: "face", desc: "long white beard with mustache", make: () => [P("box", "Mejillas", [0, -.34, .585], [.92, .36, .1], "#f0f0f0"), P("box", "Barba", [0, -.62, .6], [.52, .34, .1], "#e4e4e4"), P("box", "Punta", [0, -.88, .6], [.2, .2, .09], "#f0f0f0"), P("box", "Bigote", [0, -.1, .64], [.56, .1, .08], "#f7f7f7"), P("box", "Patilla", [.59, -.3, .3], [.08, .4, .6], "#e8e8e8", { mirror: 1 })] },
+  { id: "beard-black-short", cat: "face", desc: "short black beard with sideburns", make: () => [P("box", "Mandíbula", [0, -.38, .6], [1, .34, .1], "#1a1a1f"), P("box", "Mentón", [0, -.58, .6], [.6, .14, .1], "#1a1a1f"), P("box", "Patilla", [.6, -.2, .2], [.08, .5, .7], "#1a1a1f", { mirror: 1 }), P("box", "Bigote", [0, -.12, .64], [.5, .09, .08], "#1a1a1f")] },
+  { id: "mustache-black", cat: "face", desc: "thick black mustache with curled ends", make: () => [P("box", "Bigote", [0, -.12, .64], [.58, .1, .08], "#1a1a1f"), P("box", "Punta", [.3, -.17, .64], [.12, .1, .08], "#1a1a1f", { mirror: 1 })] },
+  { id: "mask-bandana-black", cat: "masks", desc: "black bandana covering the lower face", make: () => [P("box", "Frente", [0, -.3, .6], [1.26, .56, .1], "#1a1a22"), P("box", "Lado", [.62, -.28, .25], [.08, .5, .7], "#1a1a22", { mirror: 1 }), P("box", "Atrás", [0, -.28, -.62], [1.26, .5, .1], "#1a1a22")] },
+  { id: "mask-ninja-black", cat: "masks", desc: "black ninja hood with an eye slit and a red headband", make: () => [P("box", "Frente alto", [0, .39, .62], [1.24, .46, .1], "#16161c"), P("box", "Frente bajo", [0, -.32, .62], [1.24, .6, .1], "#16161c"), P("box", "Nuca", [0, 0, -.62], [1.24, 1.24, .1], "#16161c"), P("box", "Lado", [.62, 0, 0], [.1, 1.24, 1.24], "#16161c", { mirror: 1 }), P("box", "Tapa", [0, .62, 0], [1.24, .1, 1.24], "#16161c"), P("box", "Cinta frente", [0, .25, .68], [1.3, .12, .06], "#c0392b"), P("box", "Cinta lado", [.66, .25, 0], [.06, .12, 1.3], "#c0392b", { mirror: 1 }), P("box", "Cinta atrás", [0, .25, -.66], [1.3, .12, .06], "#c0392b"), P("box", "Cola", [.2, .12, -.74], [.3, .08, .05], "#c0392b", { rot: [0, 0, -20], mirror: 1 })] },
+  { id: "mask-ski-red", cat: "masks", desc: "red wool ski mask with an open face and a white pom-pom", make: () => [P("box", "Frente alto", [0, .46, .62], [1.24, .32, .1], "#c0392b"), P("box", "Barbilla", [0, -.46, .62], [1.24, .32, .1], "#c0392b"), P("box", "Borde", [.54, 0, .62], [.16, .6, .1], "#c0392b", { mirror: 1 }), P("box", "Nuca", [0, 0, -.62], [1.24, 1.24, .1], "#c0392b"), P("box", "Lado", [.62, 0, 0], [.1, 1.24, 1.24], "#c0392b", { mirror: 1 }), P("box", "Tapa", [0, .62, 0], [1.24, .1, 1.24], "#c0392b"), P("box", "Franja", [0, .47, .68], [1, .1, .04], "#ffffff"), P("sphere", "Pompón", [0, .82, 0], [.34, .34, .34], "#ffffff", { seg: 8 })] },
+  { id: "mask-luchador-red", cat: "masks", desc: "red lucha libre wrestling mask with golden trim and open eyes and mouth", make: () => [P("box", "Frente", [0, .39, .62], [1.24, .46, .1], "#d8342c"), P("box", "Puente", [0, .06, .62], [.14, .2, .1], "#d8342c"), P("box", "Sien", [.56, .06, .62], [.12, .2, .1], "#d8342c", { mirror: 1 }), P("box", "Mejillas", [0, -.07, .62], [1.24, .06, .1], "#d8342c"), P("box", "Boca lado", [.42, -.21, .62], [.4, .22, .1], "#d8342c", { mirror: 1 }), P("box", "Barbilla", [0, -.47, .62], [1.24, .3, .1], "#d8342c"), P("box", "Nuca", [0, 0, -.62], [1.24, 1.24, .1], "#d8342c"), P("box", "Lado", [.62, 0, 0], [.1, 1.24, 1.24], "#d8342c", { mirror: 1 }), P("box", "Tapa", [0, .62, 0], [1.24, .1, 1.24], "#d8342c"), P("box", "Marco ojo alto", [.29, .17, .675], [.44, .04, .03], "#f5c518", { mirror: 1 }), P("box", "Marco ojo bajo", [.29, -.05, .675], [.44, .04, .03], "#f5c518", { mirror: 1 }), P("box", "Marco ojo ext", [.5, .06, .675], [.04, .2, .03], "#f5c518", { mirror: 1 }), P("box", "Marco ojo int", [.07, .06, .675], [.04, .2, .03], "#f5c518", { mirror: 1 }), P("box", "Marco boca alto", [0, -.1, .675], [.44, .04, .03], "#f5c518"), P("box", "Marco boca bajo", [0, -.32, .675], [.44, .04, .03], "#f5c518"), P("box", "Marco boca lado", [.22, -.21, .675], [.04, .22, .03], "#f5c518", { mirror: 1 }), P("box", "Estrella", [0, .4, .68], [.28, .28, .03], "#f5c518", { rot: [0, 0, 45] })] },
+  { id: "mask-hero-blue", cat: "masks", desc: "blue superhero domino eye mask", make: () => [P("box", "Barra alta", [0, .215, .64], [1.1, .1, .05], "#2563eb"), P("box", "Barra baja", [0, -.085, .64], [1.1, .1, .05], "#2563eb"), P("box", "Puente", [0, .065, .64], [.14, .2, .05], "#2563eb"), P("box", "Borde", [.51, .065, .64], [.08, .2, .05], "#2563eb", { mirror: 1 }), P("box", "Tira", [.62, .065, .32], [.04, .14, .64], "#1d4ed8", { mirror: 1 })] },
+  { id: "mask-surgical-blue", cat: "masks", desc: "light blue surgical face mask covering nose and mouth", make: () => [P("box", "Mascarilla", [0, -.27, .63], [1, .46, .07], "#8ec5e0"), P("box", "Pliegue", [0, -.15, .67], [.98, .02, .02], "#a9d8ee"), P("box", "Pliegue", [0, -.27, .67], [.98, .02, .02], "#a9d8ee"), P("box", "Pliegue", [0, -.39, .67], [.98, .02, .02], "#a9d8ee"), P("box", "Elástico", [.62, -.22, .3], [.03, .06, .66], "#f2f2f2", { mirror: 1 })] },
+  { id: "mask-gas-gray", cat: "masks", desc: "gray gas mask with round green lenses and a front filter", make: () => [P("box", "Careta", [0, -.1, .64], [1, .9, .1], "#3b3f4a"), P("cylinder", "Marco lente", [.25, .14, .68], [.48, .04, .48], "#22252e", { rot: [90, 0, 0], seg: 16, mirror: 1 }), P("cylinder", "Lente", [.25, .14, .7], [.4, .04, .4], "#2f7d4f", { rot: [90, 0, 0], seg: 16, mirror: 1 }), P("cylinder", "Filtro", [0, -.32, .8], [.38, .3, .38], "#4a4f58", { rot: [90, 0, 0], seg: 12 }), P("cylinder", "Tapa filtro", [0, -.32, .96], [.3, .04, .3], "#22252e", { rot: [90, 0, 0], seg: 12 }), P("box", "Banda", [0, .42, 0], [1.28, .1, 1.28], "#22252e")] },
+  { id: "mask-skull-white", cat: "masks", desc: "white skull mask with black eye sockets, nose and teeth", make: () => [P("box", "Calavera", [0, 0, .63], [1.2, 1.2, .06], "#efeadf"), P("box", "Cuenca", [.27, .12, .665], [.32, .34, .03], "#14141a", { mirror: 1 }), P("box", "Nariz", [0, -.1, .665], [.12, .18, .03], "#14141a"), P("box", "Boca", [0, -.4, .665], [.76, .24, .03], "#14141a"), P("box", "Diente", [.09, -.4, .675], [.14, .2, .03], "#efeadf", { mirror: 1 }), P("box", "Diente", [.27, -.4, .675], [.14, .2, .03], "#efeadf", { mirror: 1 })] },
+  { id: "glasses-round-black", cat: "glasses", desc: "round black sunglasses", make: () => [P("cylinder", "Lente", [.29, .1, .63], [.42, .06, .42], "#14141a", { rot: [90, 0, 0], seg: 16, mirror: 1 }), P("box", "Patilla", [.62, .1, .3], [.05, .05, .66], "#14141a", { mirror: 1 }), P("box", "Puente", [0, .14, .64], [.14, .05, .05], "#14141a")] },
+  { id: "glasses-square-black", cat: "glasses", desc: "square black glasses", make: () => [P("box", "Lente", [.29, .1, .64], [.42, .3, .06], "#14141a", { mirror: 1 }), P("box", "Patilla", [.62, .1, .3], [.05, .05, .66], "#14141a", { mirror: 1 }), P("box", "Puente", [0, .14, .64], [.14, .05, .05], "#14141a")] },
+  { id: "glasses-visor-cyan", cat: "glasses", desc: "cyan sports visor over the eyes", make: () => [P("box", "Visor", [0, .12, .65], [1.14, .3, .08], "#3ad0ff"), P("box", "Marco alto", [0, .3, .66], [1.18, .05, .09], "#22252e"), P("box", "Marco bajo", [0, -.06, .66], [1.18, .05, .09], "#22252e"), P("box", "Lado", [.58, .12, .4], [.06, .08, .5], "#22252e", { mirror: 1 })] },
+  { id: "blaster-toy", cat: "held", desc: "toy blaster with a purple barrel (hand item)", make: () => [P("box", "Cuerpo", [0, -.35, 0], [.28, .62, .34], "#3b3f4a"), P("box", "Cañón", [0, -.85, .02], [.16, .5, .16], "#8e5be8"), P("box", "Empuñadura", [0, -.2, -.3], [.2, .34, .2], "#2b2e36"), P("box", "Mira", [0, -.12, .2], [.1, .16, .08], "#ffd23f")] },
+  { id: "sword-steel", cat: "held", desc: "steel sword with a golden guard (hand item)", make: () => [P("cylinder", "Mango", [0, -.15, 0], [.16, .5, .16], "#6b3f24", { seg: 8 }), P("sphere", "Pomo", [0, .12, 0], [.2, .2, .2], "#f5c518", { seg: 8 }), P("box", "Guarda", [0, -.42, 0], [.7, .12, .22], "#f5c518"), P("box", "Hoja", [0, -1.5, 0], [.18, 2, .07], "#c9d3e0"), P("box", "Punta", [0, -2.54, 0], [.13, .13, .07], "#c9d3e0", { rot: [0, 0, 45] })] },
+  { id: "backpack-red", cat: "back", desc: "red backpack with a front pocket and shoulder straps", make: () => [P("box", "Mochila", [0, .2, -.85], [1.3, 1.5, .7], "#d8342c"), P("box", "Bolsillo", [0, -.3, -1.25], [1, .6, .12], "#b32a24"), P("box", "Tirante frontal", [.55, .55, .53], [.2, .9, .06], "#8f2420", { mirror: 1 }), P("box", "Tirante hombro", [.55, 1.02, 0], [.2, .06, 1.08], "#8f2420", { mirror: 1 })] },
+  { id: "cape-red", cat: "back", desc: "long red cape with golden clasps", make: () => [P("box", "Capa", [0, -.15, -.62], [1.8, 2.3, .1], "#d8342c", { rot: [6, 0, 0] }), P("box", "Cuello", [0, .98, 0], [1.5, .12, 1.1], "#a8201c"), P("sphere", "Broche", [.6, .95, -.45], [.2, .2, .2], "#f5c518", { seg: 8, mirror: 1 })] },
+];
+const sel = $("#tpl");
+const GROUPS = [["hair", "Pelo"], ["hats", "Gorros y cascos"], ["masks", "Máscaras"], ["face", "Barbas y bigotes"], ["glasses", "Gafas"], ["held", "Objetos en la mano"], ["back", "Espalda (mochilas y capas)"]];
+{ const blank = document.createElement("option"); blank.value = "-1"; blank.textContent = "(en blanco)"; sel.appendChild(blank);
+  GROUPS.forEach(([c, n]) => { const g = document.createElement("optgroup"); g.label = n;
+    TPL.forEach((t, i) => { if (t.cat !== c) return; const o = document.createElement("option"); o.value = i; o.textContent = t.id; g.appendChild(o); });
+    if (g.children.length) sel.appendChild(g); }); }
+function loadTemplate(i) {
+  clearParts(); const t = i >= 0 ? TPL[i] : null;
+  $("#aid").value = t ? t.id : "mi-accesorio"; $("#adesc").value = t ? t.desc : ""; setCategory(t ? t.cat : $("#cat").value);
+  if (t) t.make().forEach(makePart); select(parts[0] || null); renderList(); stats(); view("quarter");
+}
+sel.onchange = () => loadTemplate(+sel.value);
+const byId = id => TPL.findIndex(t => t.id === id);
+window.__maker = { TPL, deselect: () => select(null), loadTemplate: id => { const i = byId(id); sel.value = i; loadTemplate(i); }, exportGLB, view, render: () => { orbit.update(); renderer.render(scene, cam); }, get parts() { return parts; }, triCount };
+renderer.setAnimationLoop(() => { orbit.update(); renderer.render(scene, cam); });
+setMode("translate"); applySnap(); sel.value = "1"; loadTemplate(1); window.__ready = true;
+</script>
+</body>
+</html>
